@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firebase Login System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f4f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:#fff;
+    padding:30px;
+    width:350px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,.2);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    color:white;
+    font-size:16px;
+}
+
+#loginBtn{
+    background:#007bff;
+}
+
+#registerBtn{
+    background:#28a745;
+}
+
+#toggleBtn{
+    background:#6c757d;
+}
+
+#logoutBtn{
+    background:#dc3545;
+    display:none;
+}
+
+button:hover{
+    opacity:0.9;
+}
+</style>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2 id="formTitle">Login System</h2>
+
+<input
+type="text"
+id="username"
+placeholder="Enter Your Name"
+style="display:none;">
+
+<input
+type="email"
+id="email"
+placeholder="Enter Email">
+
+<input
+type="password"
+id="password"
+placeholder="Enter Password">
+
+<button id="loginBtn" onclick="login()">
+Login
+</button>
+
+<button id="registerBtn"
+onclick="register()"
+style="display:none;">
+Register
+</button>
+
+<button id="toggleBtn"
+onclick="toggleForm()">
+Create New Account
+</button>
+
+<button id="logoutBtn"
+onclick="logout()">
+Logout
+</button>
+
+</div>
+
+<script>
+
+// Firebase Configuration
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyAsMmQTLsyy17ZTIWlcFLGcoElLh8IfQIY",
+
+authDomain: "data-student-ed15f.firebaseapp.com",
+
+databaseURL: "https://data-student-ed15f-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+projectId: "data-student-ed15f",
+
+storageBucket: "data-student-ed15f.firebasestorage.app",
+
+messagingSenderId: "613694488809",
+
+appId: "1:613694488809:web:1c0b73acaa7b396359b078"
+
+};
+
+// Initialize Firebase
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+
+const database = firebase.database();
+
+let isLogin = true;
+
+// Toggle Login/Register
+
+function toggleForm(){
+
+isLogin=!isLogin;
+
+if(isLogin){
+
+document.getElementById("formTitle").innerHTML="Login System";
+
+document.getElementById("username").style.display="none";
+
+document.getElementById("loginBtn").style.display="block";
+
+document.getElementById("registerBtn").style.display="none";
+
+document.getElementById("toggleBtn").innerHTML="Create New Account";
+
+}else{
+
+document.getElementById("formTitle").innerHTML="Register";
+
+document.getElementById("username").style.display="block";
+
+document.getElementById("loginBtn").style.display="none";
+
+document.getElementById("registerBtn").style.display="block";
+
+document.getElementById("toggleBtn").innerHTML="Already Have Account";
+
+}
+
+}
+
+// Register
+
+function register(){
+
+const username=document.getElementById("username").value.trim();
+
+const email=document.getElementById("email").value.trim();
+
+const password=document.getElementById("password").value;
+
+if(username==""||email==""||password==""){
+
+alert("Please fill all fields");
+
+return;
+
+}
+
+auth.createUserWithEmailAndPassword(email,password)
+
+.then((userCredential)=>{
+
+const user=userCredential.user;
+
+database.ref("users/"+user.uid).set({
+
+username:username,
+
+email:email,
+
+createdAt:new Date().toISOString()
+
+});
+
+alert("Registration Successful");
+
+toggleForm();
+
+})
+
+.catch((error)=>{
+
+alert(error.message);
+
+});
+
+}
+
+// Login
+
+function login(){
+
+const email=document.getElementById("email").value.trim();
+
+const password=document.getElementById("password").value;
+
+if(email==""||password==""){
+
+alert("Enter Email and Password");
+
+return;
+
+}
+
+auth.signInWithEmailAndPassword(email,password)
+
+.then(()=>{
+
+alert("Login Successful");
+
+window.location.href="login.html";
+
+})
+
+.catch((error)=>{
+
+alert(error.message);
+
+});
+
+}
+
+// Logout
+
+function logout(){
+
+auth.signOut()
+
+.then(()=>{
+
+alert("Logged Out Successfully");
+
+document.getElementById("logoutBtn").style.display="none";
+
+})
+
+.catch((error)=>{
+
+alert(error.message);
+
+});
+
+}
+
+// Check Login Status
+
+auth.onAuthStateChanged(function(user){
+
+if(user){
+
+document.getElementById("logoutBtn").style.display="block";
+
+}else{
+
+document.getElementById("logoutBtn").style.display="none";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
